@@ -1,0 +1,5 @@
+# Doppler project/config for this repo. Create project "hail-lead-bot" in
+# dashboard.doppler.com (or run "doppler setup" to use a different project).
+setup:
+  - project: hail-lead-bot
+    config: dev

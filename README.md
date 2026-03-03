@@ -40,6 +40,8 @@ Pipeline that watches for hail in a configurable area, finds affected properties
    SKIPTRACE_API_KEY=your_skip_trace_key
    ```
 
+   **Or use [Doppler](https://www.doppler.com/) to manage secrets** (see [Doppler](#doppler) below).
+
    For **Telegram**:
 
    - Create a bot with [@BotFather](https://t.me/BotFather), get the token.
@@ -58,6 +60,13 @@ Pipeline that watches for hail in a configurable area, finds affected properties
 
   ```bash
   python -m scripts.run_watcher
+  ```
+
+- **With Doppler** (secrets injected from your Doppler project):
+
+  ```bash
+  doppler run -- python -m scripts.run_watcher
+  doppler run -- python -m scripts.run_watcher --loop --interval 15
   ```
 
 - **Loop** (runs every 30 minutes by default):
@@ -81,6 +90,52 @@ Pipeline that watches for hail in a configurable area, finds affected properties
 | `PROPERTY_API_KEY`   | `property.provider` ≠ mock | Property data API key  |
 | `SKIPTRACE_API_KEY`  | `skiptrace.provider` ≠ mock | Skip-trace API key   |
 | `WEATHER_API_KEY`    | Optional                | Only if weather provider needs it |
+
+## Doppler
+
+Use [Doppler](https://www.doppler.com/) to store and inject secrets instead of a `.env` file.
+
+1. **Install the CLI**
+
+   - **Windows**: `winget install doppler.doppler` or `scoop install doppler`
+   - **macOS**: `brew install dopplerhq/cli/doppler`
+   - **Linux**: See [Doppler CLI install](https://docs.doppler.com/docs/command-line).
+
+2. **Log in and link the project**
+
+   ```bash
+   doppler login
+   cd Hail-Lead-Bot
+   doppler setup
+   ```
+
+   Choose or create a Doppler **project** (e.g. `hail-lead-bot`) and **config** (e.g. `dev` or `prd`).
+
+3. **Add secrets in the Doppler dashboard**
+
+   Create these secrets in your project; names must match what `config.yaml` expects (see [Env vars](#env-vars-reference) above):
+
+   | Doppler secret name   | Purpose                    |
+   |-----------------------|----------------------------|
+   | `TELEGRAM_BOT_TOKEN`  | Telegram bot token         |
+   | `PROPERTY_API_KEY`    | Property API key (e.g. ATTOM) |
+   | `SKIPTRACE_API_KEY`   | Skip-trace API key (e.g. Tracerfy) |
+   | `WEATHER_API_KEY`     | Optional; only if weather provider needs it |
+
+   If you use different env var names in `config.yaml` (e.g. `api_key_env: MY_PROPERTY_KEY`), create those names in Doppler instead.
+
+4. **Run the app with Doppler**
+
+   ```bash
+   doppler run -- python -m scripts.run_watcher
+   doppler run -- python -m scripts.run_watcher --loop
+   ```
+
+   For CI/CD or a server, use a [Doppler service token](https://docs.doppler.com/docs/service-tokens) and set `DOPPLER_TOKEN` in the environment, or run with:
+
+   ```bash
+   doppler run -p hail-lead-bot -c prd -- python -m scripts.run_watcher --loop
+   ```
 
 ## Data and state
 

@@ -1,0 +1,39 @@
+# Watch area: center (lat/lon) + radius in miles
+watch_area:
+  center_lat: 32.78
+  center_lon: -96.80
+  radius_miles: 25
+
+# Weather provider (noaa = free NOAA storm reports; set api_key_env if provider needs it)
+weather:
+  provider: noaa
+
+# Property data provider - set provider name and env var for API key
+# Use "mock" for testing (no key required)
+property:
+  provider: mock
+  api_key_env: PROPERTY_API_KEY
+  rtu_use_codes:
+    - Commercial
+    - Industrial
+    - Multi-Family
+    - Retail
+    - Office
+  max_properties_per_run: 500
+
+# Skip-trace provider (use "mock" for testing)
+skiptrace:
+  provider: mock
+  api_key_env: SKIPTRACE_API_KEY
+
+# Telegram: bot token and chat ID(s) to send leads to
+telegram:
+  bot_token_env: TELEGRAM_BOT_TOKEN
+  chat_ids:
+    - ""  # Set your chat_id(s)
+
+# Pipeline behavior
+pipeline:
+  hail_min_size_inches: null  # optional min hail size to trigger
+  cooldown_hours: 24
+  lookback_hours: 24

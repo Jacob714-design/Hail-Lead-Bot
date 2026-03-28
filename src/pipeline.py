@@ -56,7 +56,7 @@ def run_pipeline(config_path: Path | None = None) -> dict:
     search_area = get_search_area(config)
 
     for event in events:
-        if is_processed(event.id):
+        if is_processed(event.id, cooldown_hours=pipe.cooldown_hours):
             continue
         properties = property_adapter.search_properties(
             search_area,

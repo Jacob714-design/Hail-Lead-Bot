@@ -1,6 +1,6 @@
 """Processed events state (SQLite) for deduplication."""
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -23,16 +23,23 @@ def init_db(path: Path | None = None) -> None:
     conn.close()
 
 
-def is_processed(event_id: str, path: Path | None = None) -> bool:
+def is_processed(event_id: str, path: Path | None = None, cooldown_hours: float | None = None) -> bool:
     if path is None:
         path = get_state_path()
     if not path.exists():
         return False
     conn = sqlite3.connect(path)
-    row = conn.execute(
-        "SELECT 1 FROM processed_events WHERE event_id = ?",
-        (event_id,)
-    ).fetchone()
+    if cooldown_hours is not None:
+        cutoff = (datetime.now(timezone.utc) - timedelta(hours=cooldown_hours)).isoformat()
+        row = conn.execute(
+            "SELECT 1 FROM processed_events WHERE event_id = ? AND processed_at > ?",
+            (event_id, cutoff)
+        ).fetchone()
+    else:
+        row = conn.execute(
+            "SELECT 1 FROM processed_events WHERE event_id = ?",
+            (event_id,)
+        ).fetchone()
     conn.close()
     return row is not None
 
@@ -44,7 +51,7 @@ def mark_processed(event_id: str, path: Path | None = None) -> None:
     conn = sqlite3.connect(path)
     conn.execute(
         "INSERT OR REPLACE INTO processed_events (event_id, processed_at) VALUES (?, ?)",
-        (event_id, datetime.utcnow().isoformat())
+        (event_id, datetime.now(timezone.utc).isoformat())
     )
     conn.commit()
     conn.close()
